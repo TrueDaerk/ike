@@ -77,10 +77,38 @@ func (c *ColorsPage) theme() *theme.Palette {
 // captures is the palette's capture table.
 func (c *ColorsPage) captures() map[string]string { return c.theme().Captures }
 
-// override returns the configured token for a capture, if a layer sets one.
+// uiRowPrefix marks a list row that edits a `[theme.ui]` chrome slot rather
+// than a capture.
+const uiRowPrefix = "ui."
+
+// uiSlot returns the `[theme.ui]` key a row edits, if it is a chrome row.
+func uiSlot(name string) (string, bool) {
+	slot, ok := strings.CutPrefix(name, uiRowPrefix)
+	return slot, ok && theme.ValidUIOverride(slot)
+}
+
+// configKey is the config key a row writes.
+func configKey(name string) string {
+	if slot, ok := uiSlot(name); ok {
+		return "theme.ui." + slot
+	}
+	return "theme.captures." + name
+}
+
+// override returns the configured token for a row, if a layer sets one.
 func (c *ColorsPage) override(name string) (string, bool) {
-	v, ok := config.Get().Flat()["theme.captures."+name]
+	v, ok := config.Get().Flat()[configKey(name)]
 	return v, ok && v != ""
+}
+
+// themeToken is the token a row resolves to without an override: the
+// capture's theme default, or the chrome slot's current palette colour.
+func (c *ColorsPage) themeToken(name string) string {
+	if slot, ok := uiSlot(name); ok {
+		col, _ := theme.UIOverrideColor(c.theme(), slot)
+		return theme.Hex(col)
+	}
+	return c.captures()[name]
 }
 
 // effective builds the live capture→style table the editors use, so the page's
@@ -113,6 +141,9 @@ func (c *ColorsPage) names() []string {
 	// The unmatched-bracket colour (#1628) has no palette entry of its own —
 	// it falls back to the theme's error slot — but must stay editable.
 	seen[bracket.Unmatched] = true
+	for _, slot := range theme.UIOverrideNames() {
+		seen[uiRowPrefix+slot] = true
+	}
 	const prefix = "theme.captures."
 	for k := range config.Get().Flat() {
 		if name, ok := strings.CutPrefix(k, prefix); ok && name != "" {
@@ -157,6 +188,9 @@ func (c *ColorsPage) current() (string, bool) {
 // the token), then the free-token entry.
 func (c *ColorsPage) candidates(name string) []string {
 	out := append([]string{}, theme.Names()...)
+	if _, ui := uiSlot(name); ui {
+		return out
+	}
 	if def, ok := c.captures()[name]; ok && def != "" && !contains(out, def) {
 		out = append(out, def)
 	}
@@ -168,7 +202,7 @@ func (c *ColorsPage) candidates(name string) []string {
 func (c *ColorsPage) write(name, token string) tea.Cmd {
 	c.picking, c.custom, c.invalid = false, false, ""
 	c.notice = "✓ " + name + " → " + token
-	return configcmd.WriteAndReload(c.opts, config.UserScope, "theme.captures."+name, token)
+	return configcmd.WriteAndReload(c.opts, config.UserScope, configKey(name), token)
 }
 
 // clear removes an override so the active theme's own colour returns.
@@ -179,7 +213,7 @@ func (c *ColorsPage) clear(name string) tea.Cmd {
 	}
 	c.picking, c.custom, c.invalid = false, false, ""
 	c.notice = "✓ " + name + " back to the theme default"
-	return configcmd.RemoveAndReload(c.opts, config.UserScope, "theme.captures."+name)
+	return configcmd.RemoveAndReload(c.opts, config.UserScope, configKey(name))
 }
 
 // Update implements PageModel.
@@ -228,7 +262,7 @@ func (c *ColorsPage) Update(key tea.KeyPressMsg) tea.Cmd {
 func (c *ColorsPage) pickIndexFor(name string) int {
 	cur, _ := c.override(name)
 	if cur == "" {
-		cur = c.captures()[name]
+		cur = c.themeToken(name)
 	}
 	for i, cand := range c.candidates(name) {
 		if strings.EqualFold(cand, cur) {

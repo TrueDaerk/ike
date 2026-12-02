@@ -25,6 +25,7 @@ type UI struct {
 	Panel              string // raised surfaces: status bar, popups, hover rows
 	Border             string // blurred pane borders, dividers, scrollbar track
 	BorderFocus        string // focused pane border
+	BorderStandby      string // focus target of the layer that does not hold the keyboard
 	Selection          string // selected-row background
 	SelectionText      string // text on Selection
 	SelectionMuted     string // low-emphasis selection (editor visual range)
@@ -100,6 +101,7 @@ type Palette struct {
 	Panel              color.Color
 	Border             color.Color
 	BorderFocus        color.Color
+	BorderStandby      color.Color
 	Selection          color.Color
 	SelectionText      color.Color
 	SelectionMuted     color.Color
@@ -197,6 +199,7 @@ func NewPalette(t Theme) *Palette {
 		Panel:          slot(t.UI.Panel, def.UI.Panel),
 		Border:         slot(t.UI.Border, def.UI.Border),
 		BorderFocus:    slot(t.UI.BorderFocus, def.UI.BorderFocus),
+		BorderStandby:  slot(t.UI.BorderStandby, def.UI.BorderStandby),
 		Selection:      slot(t.UI.Selection, def.UI.Selection),
 		SelectionText:  slot(t.UI.SelectionText, def.UI.SelectionText),
 		SelectionMuted: slot(t.UI.SelectionMuted, def.UI.SelectionMuted),

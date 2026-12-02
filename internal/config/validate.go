@@ -476,6 +476,25 @@ func validate(c *Config) []Diagnostic {
 		delete(c.Theme.Terminal, name)
 	}
 
+	// Chrome slot overrides: an unknown slot or colour is dropped and reported.
+	for name, token := range c.Theme.UI {
+		switch {
+		case !theme.ValidUIOverride(name):
+			diags = append(diags, Diagnostic{
+				Field:   "theme.ui." + name,
+				Message: fmt.Sprintf("unknown ui colour slot %q; expected one of %s", name, strings.Join(theme.UIOverrideNames(), ", ")),
+			})
+		case !theme.ValidToken(token):
+			diags = append(diags, Diagnostic{
+				Field:   "theme.ui." + name,
+				Message: fmt.Sprintf("unknown colour %q, using the theme's own; expected a name (%s, …), a #rrggbb hex or an ANSI index 0-255", token, strings.Join(theme.Names()[:3], ", ")),
+			})
+		default:
+			continue
+		}
+		delete(c.Theme.UI, name)
+	}
+
 	clampMin("editor.tab_width", &c.Editor.TabWidth, 1)
 	clampMin("editor.scroll_off", &c.Editor.ScrollOff, 0)
 	clampMin("editor.text_width", &c.Editor.TextWidth, 0)

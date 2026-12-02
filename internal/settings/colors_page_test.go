@@ -212,6 +212,43 @@ func TestColorsPageFilterAndSearch(t *testing.T) {
 	}
 }
 
+// TestColorsPageEditsStandbyBorder: the standby border is a row of its own
+// that writes, validates, shows and clears `theme.ui.border_standby`.
+func TestColorsPageEditsStandbyBorder(t *testing.T) {
+	p, opts := colorsPage(t)
+	const row = "ui.border_standby"
+	if !contains(p.names(), row) {
+		t.Fatalf("the standby border must be listed, got %v", p.names())
+	}
+	selectCapture(t, p, row)
+	if v := p.View(130, 24); !strings.Contains(v, "theme.ui.border_standby") ||
+		!strings.Contains(v, theme.Hex(theme.DefaultPalette().BorderStandby)) {
+		t.Fatalf("the detail must name the key and the theme's colour:\n%s", v)
+	}
+
+	p.Update(key("e"))
+	p.input.Set("nosuchcolour")
+	if cmd := p.Update(key("enter")); cmd != nil || p.invalid == "" {
+		t.Fatal("an invalid token must be rejected with feedback")
+	}
+	p.input.Set("#123456")
+	reload(t, opts, p.Update(key("enter")))
+	if got := config.Get().Theme.UI["border_standby"]; got != "#123456" {
+		t.Fatalf("theme.ui.border_standby = %q, want #123456", got)
+	}
+	if got := config.Origin(opts, "theme.ui.border_standby"); got != "user" {
+		t.Fatalf("origin = %q, want user", got)
+	}
+	if v := p.View(130, 24); !strings.Contains(v, "#123456") || !strings.Contains(v, "your config") {
+		t.Fatalf("the override must be visible and attributed:\n%s", v)
+	}
+
+	reload(t, opts, p.Update(key("r")))
+	if _, still := config.Get().Theme.UI["border_standby"]; still {
+		t.Fatal("r must clear the override")
+	}
+}
+
 // TestColorsPageDetailClicksTakeACandidate: the picker is mouse-complete.
 func TestColorsPageDetailClicksTakeACandidate(t *testing.T) {
 	p, opts := colorsPage(t)

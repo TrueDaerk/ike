@@ -4,7 +4,7 @@ title: Floating Shell
 description: Reusable centered overlay component — a content-sized box composited on the active layout that hosts any tea.Model-shaped content, owning chrome, sizing, scroll, and dismissal.
 resource: internal/ui/floating.go
 tags: [architecture, overlay, modal, floating, reusable, bubbletea]
-timestamp: 2026-10-02T12:00:00Z
+timestamp: 2026-12-02T12:00:00Z
 ---
 
 # Floating Shell
@@ -256,7 +256,15 @@ host per shell.
   change — click or focus chord — raises the surface it lands on, panel or
   box (#1806), composite bottom-to-top), panel-list flavored rather than
   `ui.Stack`-hosted
-  — see [Integrated Terminal](/architecture/terminal.md). It does reuse the
+  — see [Integrated Terminal](/architecture/terminal.md). Focus borders
+  across the two layers: only the surface holding the keyboard shows
+  `BorderFocus` (or, for an editor, its mode colour). The other layer's focus
+  target — the main pane while the popup layer types, or the popup layer's
+  keyboard owner (focused floating panel, else the focused box side; both
+  sides under broadcast) while the layer is blurred (#2309) — shows the theme's
+  `BorderStandby`; every other panel keeps `Border`. With no popup layer open
+  the borders are unchanged. Drag (`MoveSource`, `DropTarget`) borders still
+  win over both. It does reuse the
   shared size machinery: `ui.WinSizes` (keys `popupterm`/`popupterm:pos`),
   `ResizeZone` and the resize chords — plus a second, user-scoped `WinSizes`
   store that carries its last chosen size and position into projects without

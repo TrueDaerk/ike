@@ -644,21 +644,45 @@ func (m Model) renderPopupTerm() string {
 	_, h := m.popupSize()
 	wl, wr := m.popupSplitWidths()
 	// A focused floating panel (#1793) owns the keyboard, so no box side
-	// renders the focus border then — nor does any side of a blurred layer
-	// (#2309), whose keyboard sits with the panes below.
-	boxFocus := !m.popup.blurred && m.floatFocused() == nil
-	if m.popup.split == nil {
-		return m.renderPopupSide(m.popup.inst, wl, h, boxFocus)
+	// renders the focus border then. A blurred layer (#2309) keeps its
+	// keyboard owner in the standby colour while the panes below type.
+	boxTarget := m.floatFocused() == nil
+	state := popupBorderPlain
+	if boxTarget {
+		state = popupBorderStandby
+		if !m.popup.blurred {
+			state = popupBorderFocus
+		}
 	}
-	left := m.renderPopupSide(m.popup.inst, wl, h, boxFocus && (!m.popup.focusRight || m.popup.broadcast))
-	right := m.renderPopupSide(m.popup.split, wr, h, boxFocus && (m.popup.focusRight || m.popup.broadcast))
-	return lipgloss.JoinHorizontal(lipgloss.Top, left, right)
+	if m.popup.split == nil {
+		return m.renderPopupSide(m.popup.inst, wl, h, state)
+	}
+	left, right := state, state
+	if !m.popup.broadcast {
+		if m.popup.focusRight {
+			left = popupBorderPlain
+		} else {
+			right = popupBorderPlain
+		}
+	}
+	return lipgloss.JoinHorizontal(lipgloss.Top,
+		m.renderPopupSide(m.popup.inst, wl, h, left),
+		m.renderPopupSide(m.popup.split, wr, h, right))
 }
+
+// popupBorderState is the border a popup box side renders.
+type popupBorderState int
+
+const (
+	popupBorderPlain   popupBorderState = iota // not the layer's keyboard target
+	popupBorderStandby                         // keyboard target while the panes below hold the keys
+	popupBorderFocus                           // holds the keyboard
+)
 
 // renderPopupSide renders one split side's pane box. Under broadcast (#1427)
 // a ⇉ marker prefixes the title row of both sides so it is obvious that
 // keystrokes go to every shell.
-func (m Model) renderPopupSide(inst *pane.Instance, w, h int, focused bool) string {
+func (m Model) renderPopupSide(inst *pane.Instance, w, h int, state popupBorderState) string {
 	marker := ""
 	if m.popup.broadcast && m.popup.split != nil {
 		marker = "⇉ "
@@ -671,8 +695,11 @@ func (m Model) renderPopupSide(inst *pane.Instance, w, h int, focused bool) stri
 		title = bar
 	}
 	border := m.pal().Border
-	if focused {
+	switch state {
+	case popupBorderFocus:
 		border = m.pal().BorderFocus
+	case popupBorderStandby:
+		border = m.pal().BorderStandby
 	}
 	return paneBox("", marker+title, inst.View(), w, h, border)
 }

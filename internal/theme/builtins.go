@@ -86,6 +86,7 @@ func defaultTheme() Theme {
 			Panel:          "#303030", // status bar / popups / hover rows
 			Border:         "#585858", // blurred borders, dividers
 			BorderFocus:    "#5f87ff", // former colorPaneFocus
+			BorderStandby:  "#d787ff", // focus target of the layer without the keyboard
 			Selection:      "#1f3065",
 			SelectionText:  "#d0d0d0",
 			SelectionMuted: "#2c2c2c", // editor visual selection
@@ -183,6 +184,7 @@ func tokyoNight() Theme {
 			Panel:           "#24283b",
 			Border:          "#414868",
 			BorderFocus:     "#7aa2f7",
+			BorderStandby:   "#bb9af7",
 			Selection:       "#2f3954",
 			SelectionText:   "#a9b1d6",
 			SelectionMuted:  "#273252",
@@ -278,6 +280,7 @@ func nord() Theme {
 			Panel:           "#3b4252",
 			Border:          "#4c566a",
 			BorderFocus:     "#88c0d0",
+			BorderStandby:   "#b48ead",
 			Selection:       "#3f4f5b",
 			SelectionText:   "#d8dee9",
 			SelectionMuted:  "#3f4758",
@@ -373,6 +376,7 @@ func gruvbox() Theme {
 			Panel:           "#3c3836",
 			Border:          "#504945",
 			BorderFocus:     "#fabd2f",
+			BorderStandby:   "#d3869b",
 			Selection:       "#164953",
 			SelectionText:   "#ebdbb2",
 			SelectionMuted:  "#403c39",
@@ -448,6 +452,7 @@ func gruvboxLight() Theme {
 			Panel:           "#ebdbb2",
 			Border:          "#d5c4a1",
 			BorderFocus:     "#d79921",
+			BorderStandby:   "#8f3f71",
 			Selection:       "#c0cbaf",
 			SelectionText:   "#3c3836",
 			SelectionMuted:  "#dfd0ab",
@@ -574,6 +579,7 @@ func rosePine() Theme {
 			Panel:           "#26233a",
 			Border:          "#403d52",
 			BorderFocus:     "#c4a7e7",
+			BorderStandby:   "#f5a97f",
 			Selection:       "#3b344b",
 			SelectionText:   "#e0def4",
 			SelectionMuted:  "#312e40",
@@ -669,6 +675,7 @@ func rosePineDawn() Theme {
 			Panel:           "#f2e9e1",
 			Border:          "#dfdad9",
 			BorderFocus:     "#907aa9",
+			BorderStandby:   "#c46b1f",
 			Selection:       "#d4c7d4",
 			SelectionText:   "#555076",
 			SelectionMuted:  "#dfdad9",
@@ -764,6 +771,7 @@ func catppuccinMocha() Theme {
 			Panel:           "#313244",
 			Border:          "#45475a",
 			BorderFocus:     "#b4befe",
+			BorderStandby:   "#fab387",
 			Selection:       "#383951",
 			SelectionText:   "#cdd6f4",
 			SelectionMuted:  "#333446",
@@ -863,6 +871,7 @@ func kanagawa() Theme {
 			Panel:           "#2a2a37", // sumiInk4
 			Border:          "#54546d", // sumiInk6
 			BorderFocus:     "#7e9cd8", // crystalBlue
+			BorderStandby:   "#957fb8", // oniViolet
 			Selection:       "#283f52", // waveBlue2
 			SelectionText:   "#dcd7ba",
 			SelectionMuted:  "#223249", // waveBlue1
@@ -961,6 +970,7 @@ func oneDark() Theme {
 			Panel:           "#21252b", // sidebar/panel background
 			Border:          "#3e4451", // gutter/selection gray
 			BorderFocus:     "#61afef", // blue
+			BorderStandby:   "#c678dd", // purple
 			Selection:       "#3e4451",
 			SelectionText:   "#abb2bf",
 			SelectionMuted:  "#2c313c", // cursor line
@@ -1061,6 +1071,7 @@ func solarizedDark() Theme {
 			Panel:           "#073642", // base02
 			Border:          "#586e75", // base01
 			BorderFocus:     "#268bd2", // blue
+			BorderStandby:   "#d33682", // magenta
 			Selection:       "#244650", // base01
 			SelectionText:   "#a3afaf", // base3
 			SelectionMuted:  "#073642", // base02 (editor visual selection)
@@ -1139,6 +1150,7 @@ func solarizedLight() Theme {
 			Panel:           "#eee8d5", // base2
 			Border:          "#93a1a1", // base1
 			BorderFocus:     "#268bd2", // blue
+			BorderStandby:   "#d33682", // magenta
 			Selection:       "#cccdc2", // base01
 			SelectionText:   "#49595f", // base3
 			SelectionMuted:  "#eee8d5", // base2 (editor visual selection)
@@ -1274,6 +1286,7 @@ func dracula() Theme {
 			Panel:           "#21222c", // sidebar/panel (VSCode port)
 			Border:          "#44475a", // current line / selection
 			BorderFocus:     "#bd93f9", // purple
+			BorderStandby:   "#ffb86c", // orange
 			Selection:       "#424557", // selection
 			SelectionText:   "#f8f8f2",
 			SelectionMuted:  "#3b3e4f", // editor visual selection
@@ -1369,6 +1382,7 @@ func catppuccinLatte() Theme {
 			Panel:           "#ccd0da",
 			Border:          "#bcc0cc",
 			BorderFocus:     "#7287fd",
+			BorderStandby:   "#fe640b",
 			Selection:       "#bbc5f7",
 			SelectionText:   "#4c4f69",
 			SelectionMuted:  "#ced1da",
@@ -1468,6 +1482,7 @@ func darcula() Theme {
 			Panel:           "#3c3f41", // tool window / status bar background
 			Border:          "#555555", // panel separator
 			BorderFocus:     "#4a88c7", // focus ring blue
+			BorderStandby:   "#b389c5", // constant purple, lightened
 			Selection:       "#214283", // editor selection
 			SelectionText:   "#a9b7c6",
 			SelectionMuted:  "#323232", // caret row
@@ -1567,6 +1582,7 @@ func intellijLight() Theme {
 			Panel:           "#f2f2f2",
 			Border:          "#d1d1d1", // panel separator
 			BorderFocus:     "#3574f0", // focus ring blue
+			BorderStandby:   "#871094", // field purple
 			Selection:       "#b3d8ff", // editor selection #a6d2ff lightened toward Surface (selection cap)
 			SelectionText:   "#000000",
 			SelectionMuted:  "#fcfaed", // caret row
@@ -1666,6 +1682,7 @@ func everforestDark() Theme {
 			Panel:           "#343f44", // bg1
 			Border:          "#475258", // bg3
 			BorderFocus:     "#a7c080", // green
+			BorderStandby:   "#d699b6", // purple
 			Selection:       "#543a48", // bg_visual
 			SelectionText:   "#d3c6aa",
 			SelectionMuted:  "#3d484d", // bg2
@@ -1765,6 +1782,7 @@ func everforestLight() Theme {
 			Panel:           "#efebd4", // bg2
 			Border:          "#e0dcc7", // bg4
 			BorderFocus:     "#8da101", // green
+			BorderStandby:   "#df69ba", // purple
 			Selection:       "#eaedc8", // bg_visual
 			SelectionText:   "#5a6870", // darkened for contrast from #5c6a72
 			SelectionMuted:  "#f4f0d9", // bg1
@@ -1864,6 +1882,7 @@ func ayuDark() Theme {
 			Panel:           "#0f131a", // panel background
 			Border:          "#2d3440", // guide/line
 			BorderFocus:     "#e6b450", // accent
+			BorderStandby:   "#d2a6ff", // constant purple
 			Selection:       "#1f3244", // selection (solid form of #409fff alpha), pulled toward Surface from #253c52 (overlay cap)
 			SelectionText:   "#bfbdb6",
 			SelectionMuted:  "#131721", // line highlight
@@ -1963,6 +1982,7 @@ func ayuMirage() Theme {
 			Panel:           "#171b24",
 			Border:          "#3a4151",
 			BorderFocus:     "#ffcc66", // accent
+			BorderStandby:   "#dfbfff", // constant purple
 			Selection:       "#32405c", // selection, pulled toward Surface from #33415e (overlay cap)
 			SelectionText:   "#cccac2",
 			SelectionMuted:  "#242936", // line highlight
@@ -2062,6 +2082,7 @@ func ayuLight() Theme {
 			Panel:           "#eceef0",
 			Border:          "#d0d3d6",
 			BorderFocus:     "#ffaa33", // accent
+			BorderStandby:   "#a37acc", // constant purple
 			Selection:       "#d9e9fb", // selection (solid form of #035bd6 alpha)
 			SelectionText:   "#5c6166",
 			SelectionMuted:  "#f3f4f5", // line highlight
@@ -2161,6 +2182,7 @@ func githubDark() Theme {
 			Panel:           "#161b22", // canvas subtle
 			Border:          "#30363d",
 			BorderFocus:     "#58a6ff", // accent
+			BorderStandby:   "#bc8cff", // scale purple
 			Selection:       "#1b3252", // solid form of the #388bfd alpha selection, pulled toward Surface from #1f3a5f (overlay cap)
 			SelectionText:   "#e6edf3",
 			SelectionMuted:  "#161b22",
@@ -2260,6 +2282,7 @@ func githubLight() Theme {
 			Panel:           "#f6f8fa",
 			Border:          "#d0d7de",
 			BorderFocus:     "#0969da", // accent
+			BorderStandby:   "#8250df", // done purple
 			Selection:       "#b6e3ff", // scale blue 1
 			SelectionText:   "#1f2328",
 			SelectionMuted:  "#f6f8fa",
@@ -2361,6 +2384,7 @@ func oxocarbon() Theme {
 			Panel:           "#262626", // base01
 			Border:          "#393939", // base02
 			BorderFocus:     "#33b1ff", // base0B
+			BorderStandby:   "#be95ff", // base0E
 			Selection:       "#363636", // base02, pulled toward Surface from #393939 (overlay cap)
 			SelectionText:   "#f2f4f8",
 			SelectionMuted:  "#262626", // base01
@@ -2460,6 +2484,7 @@ func monokaiPro() Theme {
 			Panel:           "#221f22",
 			Border:          "#5b595c",
 			BorderFocus:     "#ffd866", // yellow
+			BorderStandby:   "#ab9df2", // purple
 			Selection:       "#403e41", // selection
 			SelectionText:   "#fcfcfa",
 			SelectionMuted:  "#363337",
@@ -2560,6 +2585,7 @@ func zenburn() Theme {
 			Panel:           "#4f4f4f", // bg+1
 			Border:          "#5f5f5f", // bg+2
 			BorderFocus:     "#f0dfaf", // yellow
+			BorderStandby:   "#dc8cc3", // magenta
 			Selection:       "#2f2f2f", // region
 			SelectionText:   "#dcdccc",
 			SelectionMuted:  "#383838", // hl-line
@@ -2668,6 +2694,7 @@ func highContrastDark() Theme {
 			Panel:           "#0d0d0d",
 			Border:          "#b0b0b0", // borders are structure: bright, not hinted at
 			BorderFocus:     "#ffd54f",
+			BorderStandby:   "#ea80fc", // magenta
 			Selection:       "#001a2b", // every overlay within 1.2:1 of Surface
 			SelectionText:   "#ffffff",
 			SelectionMuted:  "#181818",
@@ -2767,6 +2794,7 @@ func highContrastLight() Theme {
 			Panel:           "#f2f2f2",
 			Border:          "#4d4d4d",
 			BorderFocus:     "#7a3600",
+			BorderStandby:   "#6a1b9a", // purple
 			Selection:       "#dfefff", // every overlay within 1.2:1 of Surface
 			SelectionText:   "#000000",
 			SelectionMuted:  "#ebebeb",

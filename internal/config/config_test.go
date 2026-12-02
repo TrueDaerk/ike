@@ -568,6 +568,43 @@ func TestInvalidCaptureColourDropped(t *testing.T) {
 	}
 }
 
+// TestThemeUIOverridesValidated: a [theme.ui] slot flattens under theme.ui.*,
+// and an unknown slot or colour is reported and dropped.
+func TestThemeUIOverridesValidated(t *testing.T) {
+	proj := writeProject(t, "[theme.ui]\nborder_standby = \"#ab9df2\"\nnope = \"red\"\n")
+	c, diags := Load(Options{ProjectRoot: proj})
+	if got := c.Flat()["theme.ui.border_standby"]; got != "#ab9df2" {
+		t.Fatalf("Flat()[theme.ui.border_standby] = %q, want #ab9df2", got)
+	}
+	if _, still := c.Theme.UI["nope"]; still {
+		t.Fatal("an unknown ui slot must not survive validation")
+	}
+	var reported bool
+	for _, d := range diags {
+		if d.Field == "theme.ui.nope" {
+			reported = true
+		}
+	}
+	if !reported {
+		t.Fatalf("the unknown slot must be reported, diags = %+v", diags)
+	}
+
+	proj = writeProject(t, "[theme.ui]\nborder_standby = \"nosuchcolour\"\n")
+	c, diags = Load(Options{ProjectRoot: proj})
+	if _, still := c.Theme.UI["border_standby"]; still {
+		t.Fatal("an unparseable colour must not survive validation")
+	}
+	reported = false
+	for _, d := range diags {
+		if d.Field == "theme.ui.border_standby" && strings.Contains(d.Message, "nosuchcolour") {
+			reported = true
+		}
+	}
+	if !reported {
+		t.Fatalf("the dropped colour must be reported, diags = %+v", diags)
+	}
+}
+
 // TestSlotKeyLeavesRoundTrip guards the dotted-leaf write path: a slot-map key
 // whose leaf contains dots must survive write → read → decode instead of
 // being split into nested tables.

@@ -518,8 +518,11 @@ func (m Model) renderFloatTerm(f *floatTerm) string {
 		title = bar
 	}
 	border := m.pal().Border
-	if m.popupLayerFocused() && m.floatFocused() == f {
-		border = m.pal().BorderFocus
+	if m.floatFocused() == f {
+		border = m.pal().BorderStandby
+		if m.popupLayerFocused() {
+			border = m.pal().BorderFocus
+		}
 	}
 	return paneBox("", marker+title, f.inst.View(), f.w, f.h, border)
 }
