@@ -24,6 +24,7 @@ var pagedKeys = map[string]string{
 	"keymap.bindings":         "Keymap page (keymap_page.go)",
 	"keymap.preset":           "Keymap page (keymap_page.go)",
 	"theme.captures":          "Syntax Colors page (colors_page.go)",
+	"theme.ui":                "Syntax Colors page, ui.* rows (colors_page.go)",
 	"files.associations":      "File Associations page (associations_page.go)",
 	"lang":                    "Toolchain page (toolchain_page.go)",
 	"plugins":                 "Plugins page (plugins_page.go)",

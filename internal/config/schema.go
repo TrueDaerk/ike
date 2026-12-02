@@ -1440,6 +1440,10 @@ type Theme struct {
 	// "foreground", "background" -> colour token. A slot map, so it merges key
 	// by key across layers.
 	Terminal map[string]string `toml:"terminal"`
+	// UI overrides individual chrome slots of the active theme:
+	// "border_standby" -> colour token. A slot map, so it merges key by key
+	// across layers.
+	UI map[string]string `toml:"ui"`
 }
 
 // Project holds recent-project history. History is a replace-by-default list

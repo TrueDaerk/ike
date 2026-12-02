@@ -4,7 +4,7 @@ title: Themes / Color Schemes
 description: Named-palette system — one [theme].name recolors syntax, explorer, chrome and the integrated terminal ANSI palette together; one shared color resolver; plugin-extensible built-ins.
 resource: internal/theme
 tags: [architecture, themes, color, lipgloss]
-timestamp: 2026-10-01T23:00:00Z
+timestamp: 2026-12-02T12:00:00Z
 ---
 
 # Themes / Color Schemes
@@ -25,14 +25,22 @@ Palettes mirror [sqlit](https://github.com/Maxteabag/sqlit), which reuses
 [Textual's `Theme`](https://textual.textualize.io/guide/design/): a small flat
 set of **semantic color slots**, not a per-widget sheet. The IKE slot set
 (`theme.UI`): `Background`, `Foreground`, `Surface`, `Panel`, `Border`,
-`BorderFocus`, `Selection`, `SelectionText`, `SelectionMuted`, `Accent`,
+`BorderFocus`, `BorderStandby`, `Selection`, `SelectionText`, `SelectionMuted`, `Accent`,
 `OccurrenceRead`, `OccurrenceWrite`, `InlayHint`, `Whitespace`, `IndentGuide`,
 `Ruler`, `Primary`, `Secondary`,
 `Success`, `Warning`, `Error`, `Info`, `Hint`, `MoveSource`, `DropTarget`,
 `Ghost`, `ScrollbarTrack`, `ScrollbarThumb`, `PaneBadge`, `PaneBadgeText`,
 `PaneBadgeMuted`, `PaneBadgeMutedText`, `DiffAdded`, `DiffRemoved`,
 `DiffChanged`, `DiffAddedEmph`, `DiffRemovedEmph`, `DiffMarker`, the `VCS*` and
-`Trace*` slots. The occurrence slots back the LSP
+`Trace*` slots. `BorderStandby` is the **standby focus** border: the focus
+target of the layer that does not hold the keyboard — the main pane while the
+popup layer (popup box or a floating terminal panel) types, or the popup
+layer's keyboard owner while the main IDE types. Exactly one surface shows
+`BorderFocus` (or its editor mode colour); a standby pane never shows a mode
+colour. Every built-in sets a value different from its `Border`,
+`BorderFocus`, `Success`, `Warning`, `Error`, `Info` and `Accent`
+(`standby_test`); a theme that leaves it empty falls back to the default
+theme's violet, never to grey. The occurrence slots back the LSP
 document-highlight marks (#172); left empty they fall back to the theme's own
 `SelectionMuted` before the default theme's, so occurrences stay in-palette
 for sparse themes. `InlayHint` colours the inline LSP inlay-hint text (#171);
@@ -186,6 +194,18 @@ an unparseable colour is dropped with a diagnostic rather than silently doing
 nothing. Unlike theme-shipped values, a user override is honoured verbatim —
 the contrast floor does not second-guess an explicit choice.
 
+`[theme.ui]` overrides chrome slots the same way, layered by
+`theme.ApplyUIConfig`. The overridable slots are listed in
+`theme.UIOverrideNames` (today `border_standby`); an unknown slot or an
+unparseable colour is dropped with a diagnostic. The Settings → Syntax Colors
+page lists each one as a `ui.<slot>` row with the same picker, token input and
+reset as a capture:
+
+```toml
+[theme.ui]
+border_standby = "#ab9df2"
+```
+
 ## Structure
 
 ```
@@ -280,7 +300,7 @@ theme can paint against every background it can land on.
    Holding the cap leaves any AA-clear text at ≥ 4.5/1.5 = **3.0:1** on an
    overlay, and dim text at ≥ 2.3:1 — the floor the test asserts.
 
-Border/indicator slots (`Border`, `BorderFocus`, `Whitespace`, `IndentGuide`,
+Border/indicator slots (`Border`, `BorderFocus`, `BorderStandby`, `Whitespace`, `IndentGuide`,
 `MoveSource`, `DropTarget`, `Ghost`, scrollbars) are exempt — they never carry
 text. When designing a theme, pick the darkest/lightest canonical shade of
 each accent that clears the bar rather than inventing new hues, and pick a
@@ -439,6 +459,6 @@ key of a never-read pre-#1480 bool.
 - Picker UI with live preview: done (#2181, see above). What stays out of this
   system is *authoring* — editing a palette's slots in-app; themes are still
   contributed as `theme.Theme` values by plugins, and per-slot tweaking is
-  `[theme.captures]` / `[theme.terminal]` config.
+  `[theme.captures]` / `[theme.terminal]` / `[theme.ui]` config.
 
 The original plan and milestones lived in the former `roadmaps/0110-themes.md` (planning moved to GitHub issues; the file remains in git history).

@@ -290,6 +290,9 @@ func (c *Config) Flat() map[string]string {
 	for k, v := range c.Theme.Terminal {
 		put("theme.terminal."+k, v)
 	}
+	for k, v := range c.Theme.UI {
+		put("theme.ui."+k, v)
+	}
 
 	put("notifications.timeout_seconds", c.Notifications.TimeoutSeconds)
 	put("notifications.min_severity", c.Notifications.MinSeverity)

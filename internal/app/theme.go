@@ -116,11 +116,13 @@ func resolveTheme(reg *registry.Registry, cfg host.Config, termDark *bool) (*the
 }
 
 // themePalette resolves a theme and layers the `[theme.terminal]` overrides (#1363)
-// on top, the terminal-palette counterpart of theme.captures.
+// and the `[theme.ui]` chrome overrides on top, the palette counterparts of
+// theme.captures.
 func themePalette(t theme.Theme, cfg host.Config) *theme.Palette {
 	p := theme.NewPalette(t)
 	if cfg != nil {
 		theme.ApplyTerminalConfig(p, cfg.Get)
+		theme.ApplyUIConfig(p, cfg.Get)
 	}
 	return p
 }

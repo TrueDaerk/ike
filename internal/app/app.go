@@ -16180,7 +16180,10 @@ func (m Model) renderPaneBox(key string, r layout.Rect) string {
 	}
 
 	border := m.pal().Border
-	if focused {
+	if focused && m.popupLayerFocused() {
+		// The keyboard sits in the popup layer: this pane only gets it back.
+		border = m.pal().BorderStandby
+	} else if focused {
 		border = m.pal().BorderFocus
 		// The focused editor's input mode paints the whole border (#1353): the
 		// caret alone is too small a signal to catch at a glance. Normal mode

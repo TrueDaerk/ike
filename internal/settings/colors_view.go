@@ -30,6 +30,17 @@ func swatchFor(th highlight.Theme, name string) string {
 	return lipgloss.NewStyle().Foreground(style.GetForeground()).Render(swatch)
 }
 
+// rowSwatch renders the swatch for a list row: a chrome slot in its palette
+// colour, a capture in its effective highlight colour.
+func (c *ColorsPage) rowSwatch(th highlight.Theme, name string) string {
+	if slot, ok := uiSlot(name); ok {
+		if col, ok := theme.UIOverrideColor(c.theme(), slot); ok {
+			return lipgloss.NewStyle().Foreground(col).Render(swatch)
+		}
+	}
+	return swatchFor(th, name)
+}
+
 // swatchToken renders the swatch for a raw colour token.
 func swatchToken(token string) string {
 	return lipgloss.NewStyle().Foreground(theme.Resolve(token)).Render(swatch)
@@ -70,12 +81,12 @@ func (c *ColorsPage) renderList(w, h int) string {
 	for i, name := range rows {
 		token, overridden := c.override(name)
 		if !overridden {
-			token = c.captures()[name]
+			token = c.themeToken(name)
 			if token == "" {
 				token = "(derived)"
 			}
 		}
-		left := " " + swatchFor(th, name) + " " + name
+		left := " " + c.rowSwatch(th, name) + " " + name
 		gap := w - lipgloss.Width(left) - lipgloss.Width(token) - 2
 		if gap < 1 {
 			gap = 1
@@ -121,9 +132,9 @@ func (c *ColorsPage) renderDetail(w, h int) string {
 	token, overridden := c.override(name)
 	source := "the " + config.Get().Theme.Name + " theme"
 	if overridden {
-		source = "your config (" + config.Origin(c.opts, "theme.captures."+name) + ")"
+		source = "your config (" + config.Origin(c.opts, configKey(name)) + ")"
 	} else {
-		token = c.captures()[name]
+		token = c.themeToken(name)
 		if token == "" {
 			token = "(derived)"
 		}
@@ -131,9 +142,9 @@ func (c *ColorsPage) renderDetail(w, h int) string {
 
 	lines := []string{clip.Render(title.Render(" " + name))}
 	lines = append(lines, wrapDetail(w, dim, clip, captureBlurb(name))...)
-	lines = append(lines, clip.Render(dim.Render(" theme.captures."+name+" · colour")))
+	lines = append(lines, clip.Render(dim.Render(" "+configKey(name)+" · colour")))
 	lines = append(lines, clip.Render(dim.Render(" "+strings.Repeat("─", maxInt(w-2, 1)))))
-	lines = append(lines, clip.Render(" "+swatchFor(th, name)+"  "+token))
+	lines = append(lines, clip.Render(" "+c.rowSwatch(th, name)+"  "+token))
 	lines = append(lines, wrapDetail(w, dim, clip, "from "+source)...)
 
 	c.candTop = 0
@@ -201,6 +212,9 @@ func captureBlurb(name string) string {
 	}
 	if name == bracket.Unmatched {
 		return "A bracket with no partner; the theme's error colour, underlined, unless set."
+	}
+	if name == uiRowPrefix+"border_standby" {
+		return "Pane border of the focus target that does not hold the keyboard: the main pane while a floating terminal has focus, or the last floating terminal while the main IDE has focus."
 	}
 	head, _, _ := strings.Cut(name, ".")
 	if blurb, ok := captureBlurbs[head]; ok {
